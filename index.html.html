@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MPSS Ödeme Kuruluşu — Komisyon Hesaplama</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: #f0f2f5;
+    color: #222;
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+  }
+  .doc {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d2b55 0%, #1a4a8a 100%);
+    padding: 28px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .header-left h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 5px;
+    letter-spacing: -0.3px;
+  }
+  .header-left .tagline {
+    font-size: 13px;
+    color: rgba(255,255,255,0.60);
+  }
+  .header-logo {
+    flex-shrink: 0;
+  }
+  .header-logo img {
+    height: 52px;
+    width: auto;
+    display: block;
+    filter: brightness(0) invert(1);
+  }
+
+  /* INTRO BAR */
+  .intro-bar {
+    background: #e8f4fd;
+    border-bottom: 1px solid #c5e0f5;
+    padding: 14px 44px;
+    font-size: 13.5px;
+    color: #1a4a8a;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.6;
+  }
+  .intro-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+
+  /* BODY */
+  .body { padding: 36px 44px 44px; }
+
+  /* SECTION TITLES */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .section-badge {
+    background: #0d2b55;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0d2b55;
+  }
+
+  /* CALC CARDS */
+  .calc-card {
+    border: 1px solid #dde3ea;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .calc-card-header {
+    background: linear-gradient(90deg, #0d2b55, #1a4a8a);
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .calc-card-header .icon { font-size: 18px; }
+  .calc-card-header .title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .calc-card-body {
+    padding: 24px 22px;
+    background: #fff;
+  }
+
+  /* FORM ELEMENTS */
+  .form-row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .form-group {
+    flex: 1;
+    min-width: 180px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0d2b55;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    border: 1.5px solid #c8d3de;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #222;
+    background: #f8fafc;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .form-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230d2b55' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 34px;
+    cursor: pointer;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: #1a6bbf;
+    box-shadow: 0 0 0 3px rgba(26,107,191,0.12);
+    background: #fff;
+  }
+
+  /* RESULT AREA */
+  .result-box {
+    background: #f0f7ff;
+    border: 1.5px solid #c5dff7;
+    border-radius: 8px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+  }
+  .result-item {}
+  .result-item .r-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #5a7a9a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+  .result-item .r-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0d2b55;
+  }
+  .result-item .r-value.highlight {
+    color: #1a6bbf;
+  }
+  .result-item .r-value.green {
+    color: #1a7a40;
+  }
+  .result-item .r-value.orange {
+    color: #b05a00;
+  }
+  .result-placeholder {
+    color: #aaa;
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid #eaecf0; margin: 32px 0; }
+
+  /* TAKSIT TABLE */
+  .taksit-section { margin-bottom: 32px; }
+  .taksit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .taksit-table-wrap {
+    border: 1px solid #dde3ea;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .taksit-table-title {
+    background: #f0f5fc;
+    border-bottom: 1px solid #dde3ea;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0d2b55;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  table.taksit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  table.taksit-table thead tr {
+    background: #0d2b55;
+    color: #fff;
+  }
+  table.taksit-table thead th {
+    padding: 9px 14px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+  }
+  table.taksit-table tbody tr:nth-child(even) { background: #f8fafc; }
+  table.taksit-table tbody tr:hover { background: #eef5ff; }
+  table.taksit-table tbody td {
+    padding: 9px 14px;
+    color: #333;
+    border-bottom: 1px solid #eaecf0;
+  }
+  table.taksit-table tbody tr:last-child td { border-bottom: none; }
+  .rate-pill {
+    display: inline-block;
+    background: #e8f0fb;
+    color: #1a4a8a;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  /* BANKA LİMİT */
+  .bank-limits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .bank-card {
+    border: 1px solid #dde3ea;
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fafcff;
+  }
+  .bank-card .b-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0d2b55;
+    margin-bottom: 4px;
+  }
+  .bank-card .b-limit {
+    font-size: 12px;
+    color: #5a7a9a;
+  }
+  .bank-card .b-limit strong { color: #1a6bbf; font-size: 14px; }
+
+  /* TIP BOX */
+  .tip-box {
+    background: #fffbf0;
+    border-left: 3px solid #e0a800;
+    border-radius: 0 6px 6px 0;
+    padding: 11px 15px;
+    font-size: 13px;
+    color: #7a5600;
+    line-height: 1.65;
+    margin-top: 16px;
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+  }
+  .tip-icon { flex-shrink: 0; margin-top: 1px; }
+
+  /* INFO BOX */
+  .info-box {
+    background: #f0f7ff;
+    border-left: 3px solid #1a6bbf;
+    border-radius: 0 6px 6px 0;
+    padding: 11px 15px;
+    font-size: 13px;
+    color: #1a4a8a;
+    line-height: 1.65;
+    margin-top: 16px;
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+  }
+
+  /* FOOTER */
+  .footer {
+    background: #f7f9fc;
+    border-top: 1px solid #eaecf0;
+    padding: 16px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer-left { font-size: 12px; color: #999; }
+  .footer-right { font-size: 12px; color: #999; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .doc { box-shadow: none; border-radius: 0; }
+  }
+  @media (max-width: 640px) {
+    .header { padding: 20px; flex-direction: column; align-items: flex-start; }
+    .intro-bar { padding: 12px 20px; }
+    .body { padding: 20px; }
+    .footer { padding: 14px 20px; }
+    .taksit-grid { grid-template-columns: 1fr; }
+    .form-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Komisyon Hesaplama Aracı</h1>
+      <div class="tagline">Taksit oranları ve fiyatlandırma bilgileri</div>
+    </div>
+    <div class="header-logo">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAI8AAAA8CAYAAABfPelIAAApCUlEQVR4nO19eZhUxdX+e6rq3tvds8CwjAoorlEHsyh8ZjOZGbdoojHBdKu4EJMIccGNuMQkX0/nl0XjFkSJICqKC3bHXVGjcRjjHvgSoxAFIqhssjhb93T3vVV1fn/c7tkYkAQ1knie5z693apbVfe955w6561q4BPZXJgJzPTvbsbHXT62AxSPx2UmkzETTjjhVGY6JQh8A7DsfQ4zWUdJEQR66b0P3j8FYX94uy7MTCDavjr+S0T9uxuwJVm/fj0BQKB1nZLqSGstiPpindmCWSAI/N0+iGsmkyxSRPaC9PNRDPnUkGsPH7b6EzBtWT624CmLECKvg8AYYzQz92+vAbMEqGN7r5PkEDjJ9GvuUjnkUbc9fzWA1fEMRAYw21v/f6KIf3cD3k+stQJEEoAkoj5Hz3fb1494Oi1TRDbZ/FrlYgx5lCPVjRL8VvhrZvs78R8qH3vN82FLPM0ykyBzQfq1IX/fNPRBEak4pNi+sVAdoTwA1C2Of2KytiAfOXji8bgs+zNbkoaGBrtgwYIPvy0l4JyVXrHzKhF5FCpykN/ZaqQgHZE6G57V9KG3Y0eVjxw8mUzmff2HlpYW1NfXf6gmtb65WWUaSU+8e8XuGyjyGEtvvyDX7gvHc8n6uZrqyhwApJqaGKnUh9mUHVY+SvAQAD791FMPdz1vJ601c79YChGxpzxiR7y+cePGv35YDalvZtXSSPr09Mq6LEXmW6lGm64OTUSKiECgbFNDbT4VNurDasYOLx8ZeJLJJKVSKW5ra/9lNBo72A/8AabejIjnITB6ZiaT+eGH0Y6xMxc6LY0UnHLXm5/PiuhDFlSruzoNCaGYYYgECNwpiAzABHwyTd+SfORmy1rbXvCL2mhtAMh+P2uAFQmR+zCuPXbmQmfR5HHBqb9/6/ACvPsMc5UpdhkSotQOBoQACB0MAEkQUtsZdPwPln/HbEsSoJiZStPtPkIghQ8hhFAyVcHJ6ZXfycO7yxjjWO3bHuCUri8kBFEbAMTHgD6ZqG9ZPvZxnu0XpvrmZtXSSHpC+q1JRRnL6CBQVgeWSPTpPxFxaEqpFQDWL17wicOzFfnPBg8zxdMZ0dLYqE9Mv/Nj7VbP1H7BwmoQ0eZ9ZwYRQTC3AgAaGj7iBu9Y8kGAR2zD8ZE/wckkCwDIJBLmpMyqa22k+lfFrg4DawkkttoeJtv2kTRyB5cPwuex23jeRwageDotUwkyyYZm9XpmzRwbqTrZ73hPE7EaeOrNzAxLpYy8ILR+VG3dkeVfAk8ymRSpVMr+8pe/HL74tcXzTBB4IHB/DoxlmEgkIofWDP5xKpX60wfT5IGkZzpdjhpPmbu0esnGqjR5FV8rdr4XEMEZCL/MlklIcqMVMujKSrYGkmQJPAs+vCb/B8h2aZ6urq5IsVA4lO3AysdaCyUltO/vvD3X2Zows2WwAwCTZi5UsxIU/GDu0lHrIpUPwo0eVOzcpImEM3BZa4XjCcGs3SD7IytwtnQj+0id2wQAtRsaPpmmb0W2y+cJgoCZOae1NsYYrbU2vQ9jjG+0NpAy+KAa3E+MUo5wlbM+nk7LWZPHBafPe+Oz7dHqZ1h5B/nZVk0kBnxA2Foj3ZiQQnRElTn2zsToaTGPziDjgwR/KHGm/zT5IBzmfvSIvpQJEEm29gP3d5hZe57nkqSnR+2x/3cziYT5XubNIztF1QLD2CPIdZgtAQfMWsWqpCReXWGzh95x/G6PT7x1RWTu+N1aZNd7lyoSJbB/EuXZmuyIlAxmZut5nnIc5/ZvHf/TMxKJA/yT71o+sS1wZxurFVtthBSbBSABgK3VbuVgBV18bZAtfHN2Yu8V9c2sbmukQjLJInUCXZFsblZAOFP7aLu2Y8kOFedhZgsAnudJ13F/cdc98yYmEgf4iTlv/LQLsTl+sSBtULQAJFsGM/cvr73qoUqYfPMo69fPTuy+Ip5m2dJIGgBSKbJgplRjo/7oe7fjyY6keYwQQimldDRacebtd94+m5MQid2XzfCdqsl+rsMQsYCQApYBAZBF+fFgEBmveqiiYse8/WzrxFTiAD+eTstMIkyAJpOgJUsytL6hiWrjaa6ri3MqBd5KYpSSySQtWTKG1q9fTABQWzuG6+oWcyqV2rbwBTPFExmBeLw7ml07ZgPXLV7MqVSK8U+S+ZPJpFgyZgytXzy8VFcD1y0Gp1K09fYwUxKgJRnQ+sULqHZMA9fFwalw3LbYhh0CPNZaS0Se4zgbKqoHnzxnzs1Pnndt8+DxVaPmGllxTNDRqkmQgiCALcACXAIOG8ukJHuVgxUVOq6+Jz7yRwBTPJ2WoUuTFADZ1JYSoPG0jAPIZBIWACeTSbFgAURLS0qXbvCAUl/frBoaFtjNgcRUn1wgW7DAgshmALMl16o+2awa0GC3evOZqb5pgWxJNZqtgbY+2axamhpMbzDE02kJABkik9oCUONplnVxcIo2b8PHHjxEpD3XFcbYvw6pHTHhd7+b9vfv3/T83ivN0LQh70Dd8Z4mIRQYYEYpZMkgAbC1lqQjlBslkW+7cN4Jo6+Np9Ny/eIFlEkkuk3TmZc+UrN6fX73XKE4MpuzXmVVJFcZc1Z/aq/hK6+85JDO7nsbT8tUKmEAWGam43/09G4FnR+dzfrDAKCqKrph0NDqt+clD3mrpaVRt7QA8XhaZjKh7xS+J9OSggaASVctHLYp17VXrmhHuI6sCYwpKMfbMKjSXTH3woPeJCLdAgBJFkmUzGovicfTMkNkWgBNAE6fvXh0Lm/36NJmSDEwNHhQpL06WvGPm0/bfUVLqlEjVYqDxWHRBAq1LnDFsxuq/r7K30cbPbItr93qCGk36r0zbsiIpec0UhYoR+yb0BugH3vwgKiGiZp3/5+x377i0kvbJ1z/0lff9avnGSF3sdk2HfJwGODQTLEAwAw21kgvKh0lihGTO+3OE/ZM1yeb1fobFqClJaWTyYdiza+1nljUJv7yq+vGMonhJFwwSbTnArRlu7BmU+eaLybuerEyFpn3h1u/fS8RmaPPvv/TXTme+KVTf3+kNnYfoZwIhAKIUGz3sbH93cIXvvfAG57rPFER0bdmrvnm6wAIYGQyZKZMe7F62equeCGwicVvbxpHUg2BdEFagoQEBwZt2Y6g8SfPLjsy+cITVTFx172X0MIUegKgQA8oz5zxt5p3uuz3A22/8/b6/GdIuVGhXMAhtHcx2jrbikf/9tVXop4zb+dY++03JGhTaWT5xFuWHlEw9L1nF7d+FYJGCDcC6UbQBSDX6eOPuZWrE/NWPV7p4ubUeHoBCLVVeSLxcQePGF5bO8fdc8+fXjF1an78tEWnttrITYatZ3WnEUoqMIegAUI/hwlsjFaxKqXIrovZbHzuSfs9O3bmQqf2qTdtpiVlGsff8vX5CzdeY6D2tVaA2YA5AEgbEIEEEQiC2BlhIMabPI//wol3PPflk+9esmFj4XRSUWWNBrOF8QsWghhEAAkiISIW6rNWy8/mO825DWfPn958/dGXSEF8+AVPTvm/Ze1TIb3RlgFrNGCKDAosCBxel4iEcKxQdVaqukJ74fzDml68f2iFSaYT9BriaRmPx5FJkPnWFc8d8482fYNVkd0s+2F9tstSELaHiIiE9KDcg/NwD17RWT31uOmvNI0eWvnwW+3+b7PGORFCwJgC2A+YdGBL/QeIhHTckSD3+6354vdPTK++xzMdl96W2H9leS3bPx1/SSaToqmpiYmIL7744lHLly5bZrSOILx/fdMT1ppoNCqHDxs6/oaZM+8HgOO+ccwfleMcGgSBGYDPo12lCFJMz9x77wVHHTXFe/zx6UUAOPbavzQFIpIM/AII1pKQotRJkCgdRABBO5U1SsL/23DHHz/rpE/9o76ZVe2MBGcyGdM4/qYzO/JyhtYGFoEmEJEgUaoAPYMHgEJoEhGEE5FCOtA6DxLQBCEgiIiouxzCNjBAzARLQii3ogbQnY8LAWJn8NeCIAdYbSgknQkS/a9LQEgNCesgkipaTRI6H3XNj+b/9MszAOA7v3kp3qbddKA12AZalPpABOoel3JdItTLwo0oKQVgiptEpGpoUOxkImHDERDUezxBBAKYJBkGpFs5mATrjcT+2ZkTdsskOSRebasQwKHdbWhQAD6M6ayRSnksiEtquTj1yicqXkftTT5VnOR3dRhRmlExM2AR+jaMkhcijFc9RCnd9fiu1HnStNMObKtPNncD59DEnMb2dj3DDwqWiJmEKCVKt/QMEZUCnmDtW20DS0SSQGoraV5CSX8QwH5Xq5Vu7CjLBNPVakiQ6CGgbbGSnjqIoAtZbYSICq/mhsOTzw7ba+eKm5dv8G8LbJHBxpIQqlddZe+vXL8oIUmwLlptCUI6Q02+05AUYTC3J1lsS+UJDIIQBJAigtX5bOBWVg8zeX8wQLwkw2Lb4jzJpAgrJT75gge/0LpAjwAArZ0PKnLMzGxc1/WY6NEhQ0ddm8kkzCnXvbjHYjv8aZ8iJ/nZVk1sJTNRCJwwjsOhf8PMYDc2SDlB5+/uPX2vr087/cC2eDotW1KNOpOp45kzFzptrbnrtbEgWMZmWo+ZAc1gzeGD0Xf2QRAUmvl+fWYTluHQjvUVIiJpdcFYXTClG7XZmmlm1t0HYHpufrkSKGLLhWybDaxILX8391xgbBQmAKFXP5gZIBJOVJATFUK5gsOvTTgNDXU0m4D7a31my6RcIdyoFG5MkFTEzIaZDUhAeVGXutpPu+/k0bOSzCKTIPO+miceT8tMKmGSyWb1p2XvTM0Xg1evw7MvA4BSwXYnDpnZEJH0PE86rnf5nXffeRkR8fFXvHTYuk55hyW5sy20agipQk1jwVaU/BuADbNQDjmORxGdvSgzef+r6J2kSCaTlEokTNmxvPux0ccyReqs7s1Z7mkFIEk5MVUyJzC6CwNY4v5tZ6GiUjkuQARjg5IPI/sXGiDazcwMFm5UKOUJlEwvM8PoPBgw1LscERExWas5EO5omIBDzdBTHTkuCTZG2sISRyk/MHYQSbW38GLSGg1iDYbFZgAGoLwYCeu/7Qqz3ho4AbC7U1E9yJgAUkqQn/1u5tS959Y3s0pRGFTdKnjq65Mqk0now0+8a0Tz4pUzoNQt9834zvx4PC0/oKyPVkopIURbpKLqh3Pnzrnnrnl34Ru/fOG89wp0jWEj2BaMEFIRWzAIYFFifwCwzCQVkxSdFbIwMT35Mw+U4xmpUjyjHMDLF4rHW3YHCHoxEzkkBHW6sjgvFlXrckW7uxXyRGY4JS2w2WAzM0s3So4IXooofoohRBHma0ZEDzK6yDTADeopbBnCIceLkmT/FUW2RQrxFsAVAdOBIPoaudGY9rsG8AuJWAeWRC8mJDNDKUjCpuE1sa/fc9anXyYwZvyZnZaXX/9MR+BfRsIMFURtRVFxnAm6uoHJDONEK6QH/5rGfWqS5zbulAWAcx5ct9OGbH689SovtIWOX2dO3fu28sqT8mW3CJ76+qRqaUnpw46/7cBsNnt3LKYuenreqQ/X1ydVXd3ibSWAbXH4ABjXdV0SYmH14OHfnT17xuLkzIdiL64dPr3LRL4XOnOwJKQEW3CZAGgZXIoeM5GVnid1Ifd6+txxIXBK8YzySLe0pDQzi7FHzjiIbUDUNyXDAEFJ2VVb6x0x/9YJL5V/OHTivPvaO/S92gQl37FXIctGehXSkfq+l+448XhrQzwy88++csYDj/kUPdya4kCrQ0LgKI+Uku2Vykx5/DdH3En9AnDH/ur5vXM5cy1Fqo7RxZwh6ldP/7X5BCahBGzQeveZY18Ov0yKyVdkLDKJRQCOZ2b57RtevYOkBHx0Pw4EsJQKMSo+d07jTlmACfGMuO64nd8F8Lur08/PmXrql/LJJIvUZOrDjhjQ5ykD59Dxsxs7svlnJPiCp9Pfe7i+vlm1tKS201EmDYBc13WVUjfuOvrghtmzZyw+4ed/2P/Zd4Y2F9j9XjHbrktmXzBbsA3jON35ql7+DqwFQ4h4Oi1bmhr6JTLDm/qDCzODmXkkWwP09SyNVDGS0jw4/9YJL+191DSvvr5ZjR0703n6thMfkFL/WShPgPvtkkFEBM2DYu4vrGUcNWW+Vz/x1ggRmcqo/KUgUP8FjaUrMshhJURHtceHP3HlYXOJwPXJZtV91Derhy/70vIFvzrkWI/8u1WkQjL4fRK0JKwuWpbe3sdc9Zc5J818fT/mJkamJ7FLREbb0iSSevlzBOEXurjdp2tPuX3Fty5/8s3q3uWmJr6UHztz4YB8qM00Txk4h3xjxuEdOX4yoijx7COTHxs7dqbT0tK43bwchq1RSnW50cgP586dOxe4B9/4yR/ja3POjZZoiCm0aVGOGJdnU6Bw3IHutEPZ+DAzYEyYAe9/w5JNhBR47bsdVWw5NlBrSBCUFP+HZFKMXPAZ09LSqOvrmxXAJMQd/yfhfF5bv3fFTCSEYN2+1241bwOgx6872kdTEwGgwZHIsvc6O/IkRDQ0edQLrGQdNyJjsnDuY1d+fWE8+ZqbSZFfjjiXJQzExe0xw5ad/sC7746z0tsbxi+NxsBCIGH8Ahdk5cRia+7ko6/+y2vHXvu35yMuPTOoMvaX2RP3WuoIftkX8sR+rpxg7UMLb7dOK+5//i29dvycf7zsKtVSGRUv7LNTZPElhwzvXIS+QUqgn+aJx9OypSWlG8b/7stFE33SVfaSZx+dnBk7dqazaNHk7QZOPB6XkWj06YpoTf3cuXPnNieT6rCpT17RXlBpv+gP0YWsIYZi5pK24RAspc9hJLmkdWzP0Xdm2iPJ0uvOw4dFhBRO/yx7uUh1zAuwWV6ImGELA53PAIQUdszonUpTWwBNTQyAhYzmAcpvptSZrZCuhM4t/cO1R9+OeFpmUgcMOKaZRMLUJxfI8877VNFz+VrlRigMhb6PEJEuZI2xRmk4n/NF5KxO485btSn32tHXvvInAn3OFHMW/c0pETjw2c/nrIHYxajocUUZuWZjzr7w0squJSfcs+qmSem3P51JkCkvLAB69TCZTIpMJmGOO+HW3TuzzhOE4kPPPzr5N9sNHO5RuTU1NSL9+3svvWXurIUn/fThfZKtX3qyYLyL/XzOQPtMDMnW9jVLvYCEgcwWMwbAxD/XRLEFshr/qwvVNzdZDFihXDhK/YmIuH798K1ugdeABgswVUToGevnLAhyM47JAFJysNkGeavzHdrv6jTaGMfKyCFdiJxmA1+ABphChvFOwdrnoKvD+Ll2HfhF1pZHBSLyg41GLpwwb8XUVIpsOaFaBg+lliyh5uZmtaq1+HvLVu+/rzcRSIpFi9b8q4QoBmCV40gQiWQyKWa1tlqAceR5D53w1kb5vK9Fg58rx29A3cCxtgwaZmttt7bpB6BuYG2BQ/1xEwIh4qk2gAkNWz83hSYAxAUt26wJ/K3N3pjZ9IsPUcnEqRBMzNrvMrrYZbqtKFEYLAhjWj0DGIJIlsoS64CDbJsO/KKjY8OumnDPyh9lEgkTT7MUABCPpwUyGXPZlX+/lOTgsTEnmHrbtNPb6ushgG3kpvTrDACKRCIOM6cLQc2zqVTKJutO9b56xoPXd3apeYEfDNOFrCGQCgEQgqYbONpaQBBJVwyojXqZsm14ID8WwmAUfF0DEL/fwowkmgBmcolrhFQeD9xJFgLWjVZJ6cYkSFKJMFcKNnZrNqJwmbfs/gQuKsclJzZIkXJFqXoNQPcZ0DDhoQjMhY5WU7DiV2fev2rXTIKMQGiu7OHx23YrFOXPtL9p+S8uOus2IClaWlL/rNZhZjaO40jXdVsjkdiku9P3nHDzzb9+9xtn3j/2qbf0c0XtnO3nc4a1z8Qs+2ibEoissUY4ESFYt7kUvETCAVvL3QAqm7Hex8dcKJwRwQ90fTrNsqV2Aw9k3sryyNpFEkScLQSHCreSwDC9g3thnMmjIVE1MWLz57jCLlACbW60UjjRaiXdmESYneszOMzMJBQE0Doogm9LXbjVEfYfSjlwKgYpFa1SpNwyCHv3QMAGLGODnNZAfwsARP0CCADc3p67UDjVbswVNzU2kg61zjYz2RiAJiLyPE86jnp4aO2oL869a+5NBKB+Yvr8DW362YLPnwvybRpsJRhUNjk9AGJYY6yUEenALt+lxv2yJKSlG0UpVN4NFu6lfezHHzsAQVjjG1IVe816Yf6ZyCRMXXKxMxCA6pPNatGsccGUaS9WB1ZM1X6e++27yCQEwQTFnWKxpx758cE3PH7x5xpHD/f2GxS1x3go/Eax/ychhSXH7Q8gsjpgUu7OStglD0za53unjIl+emhN7EDH5s9WtjBPglc7kQqxuUonMFu2EAcBgGppSemJ590/+JVXV50GtNuhtdFHAaChAbalZZuGRQOIOI7jENE7sVj0f2+74845AOOEyXfv/k47rusqyGO1zoMIFlIoWAaDQbBgiNIrQMxWeFFSCJ4ZU4PxN1x2xKbGi/44gR0DZgaVZ19liimh25HeEYQAof28zcO58huXPvn6o6kDngLCWe76upA62oIFtiXVqKfNn+898oK525K3mw1yVgjZK6IMK5yYdDj/3IxzDlhXn2yOANA3n/GZdwE8Wjpw0szXDmnN2Xu0VLvAGi75M2AwC+lQEPj7HTVt6VuJVbv6SNBfAfwVwIxLH3mrZul7wRWIxH5g/Lztta6f2BgC805AKc6zcuX6BpJVNWw73jr8i4cuf3gesDWKZW+RQlRCyrzjuTfEKva46uabf/0uADQkbj/5zQ36agNnJ2s6NAkhWQhBlsGwpSmv6AUgBgu2QrgKJv/8DZcdvSmZZLEg+5QONZMFl0K9ZQAB5cDhjuEwh16qgdYi0paTjx550dP/u/vQ6htnXTquvfsMAMeknv/yg8/ZqwKoLxg/N1AuTtigaI3r1o2/ctGx91009uHyL/XJZpVdW0WLZo3Td08+4Nmjr1r0F+lVjQj9y/IUnRhCICKsfvy8/YsAgGRS1KNJbMBicfkxo1snzl16S4eMnKHDZdh9RJSSsQoACkX+IkOwq5z2qRfuV9zWoQiCgKPR6I0GzvQ777x1CQAce8qsPTZ2Opd35imhbQCgYEgq1eOfWMCKAQAUDh1bA4aNgZlSRLb+gidKjnSYlmLRo3AAdDvQO4wQEaxmrdnNmcjlS9ZumlJ/wR+eJSneFhKVhumg1lzweQgFo7NGbAacch0BtBE7txflQ0dfsei2Sk/Orhuh/vrzxAFZALjyibUVLy/bOL7DR6MpZPuYPQILXcjzBiV/c/zspTuPqIn+4brxo9YIIv00s5o75s19W7v41xaa+6VmmKRkG2AtUAKPZbsn2JDWuvquu//mJhIDB6/KUuKx0qpVX1yXySTOBIBp06Z59zZX/XDNRvNTQzTMmqwhIQSElKUUQo+WESW+aBlM5fflWRfY9klglmdiIcGvO7eFbsrpv3on/01CRIDlIN9ppeOOZBk5gUTI1rCsYYIChAg223iqfx2sfQ4MAU71xNZ8MPG55fnVR1z+5/VCED/5yuqdSUVHaBMgzEaIvmVNAOtEx/jCu/nN9Z2542a9/s5xN72RnTZ7aZUh2oPcqGuKeQjZJ3MPQYIU8YsAEP7CiFrjw7LcbebdL38WAI8dO3PApGkymRT19UkFgDOZhBEC+Oo3Z3177qOR5zpz/NvAD4aZYtaAIcEgsO3JQdner9zHUS5/XzZR3dLHoe71vleUeYfSPN0SxlPYaKuLWR3kO3SQ79A2KJgSA7BviJqZw3X5veI5oQ9DQb7TBH6RDeRIQ+6BmtyDDNSIwO+ysBoD0kqIYIOC9XMdxjBVGOHup6U3Tkt3Xwu42u+yfUNLbMlxhM61dVYr9z4AUAyABDYQEVsm0d5VvFwQDlu0aHKA+qSqLxVtqR3DyCTKyztsc3Oz+tlv/3FMMa/P78yh3liGNZ2GhAiZchze7FBbWnCoSSwgJKHs9/Q1X6BywK8HPNZagELQhJ3pKRsutdlx4jwDCoVMnm7a6ObCzDAklXI8j4gEgiAPlHhQQBhVJiKwCay1folGKkobWPVSHCFHiMFcIqWFTEWwYRsUGEZwicZKfXdNY8sgE6kY7Miu9y678fhd1sfTLBUAuEr+OdDqu4Gf97WOHnrw12bO27W2Zmrm9sTqlr69oONOuWP/99qKx170q9dPNlZ+2liCNXlbIs/KcvabYAEhwvgMyJB0lZKuNNYPrLVEJWXa88oACW2NBVGPB8yWrQVrWNaM8qxLhLM1grGWmXnrhktIp8QSDPlj6BlRzQAED5w3KhFANEC6V9SMOZxe/4vsAgIzh4R37ubA9mcnMkCWmRlEyolWKYGgvUL6UyzEaPK8FENJXcxZCLLUs4GW2Kw6DvceAkCOVyGl6yAo5gBrNIOImEWZtEzlXpe8SgaYGBZSqUj1EIHcpml3T9jj+nKCVAFApFI+0NnVdSWRjOigoPMcOWH5qg1fO/ioG59htkvDKmnU2CNmHGAt7w8RkVYD1uYtAZtRGsupBQCGhFRKxZQg+66rgqZ8kSe50WEHGpuHEBIQAiREaRdSqxy3EuwXK3tula1w3EoFNkooB5AEKpchKBWpQrEjP2Rrt8sEgVIq5hi2kD0kczCsUk4FLOUGyLgDDK5UTpUCWJGQKGsHFhJAfpjjbL7DWFDMbY0UDSm4KFTEY+HCGh9hQLfEHQ5ZAYKEIuF4UigPZAq+J4J0baVN3TH1y8sB4NuXv/hU1uD/UTR2OAlHGOMDVoMBCy7NPRgAWArlkoxEpZQC5Oce90zxFZZysohVDzYmABsfJaqKBXdzFYhICulGSXmeIFPc6BZaf37nhD2m96yyBVQ8npaZeYk1Xzjqd1cXTeRnutihrc4bS3Kw9cU3qcSRD4NyGtYEALo0EcQA+/oxQrsMIimljCkSut2V5sbhw71rH755wrufPnqWQTG7jzF5KySJ3uAhIktSCiVN90ZQZPipoKuNjO6yNgjPh6DwfCmthRbMWDXQjWpqauJUKoWqSto0qJJn+RokBZiJCeG2ucZzrRxUFfkzEP5tQUtLz+vQQbE/GgpIB2wALUumgFkyeY6bs62FzbLuVaoyYM4G1C/EysxaRapUTYW5RVvM9405TQPjLNOuQnmKZMhhZ9Yg4jaH7BJHBE9WV6t05qIvLAHCaXjtkg2cufQLLwI44virFh3WpYMJWtivWKLRpFw3rCdckAEbQAiscaD/FCW+PX3+Z+cDwJS5S69fW/An+DDHWsIYdpwa6Xjh2BJBEIONn1fQr3rM91W65vZZx+++FsmQu9x9bwCmeDwh6uJJ+djNzzzpm8hXtd8ZEEGAqW9okrrVY/nJ4hJgQq4mCSmkByEIxHqN4zl31A5xb3z4jtNWAD1coYFu9I4v4YbfR01Z6m1of2WZVO6ubI2FCP0ZANqJDlLVUXPN41cePhUA5s9f6t311427bsrrnSo9Odg3pqBc+d6I2uiq679/0IbusY+nZbLXGvhkkkXvdfTMrM646Y1du0wwIpvXgzt8g5rKiKl2nXV1tUP+ccm3hneW21ifXCBbUj0bOVz40Ophmzr8Ucxc21YMHCkVBlc42aqIXDH9myPf5u4m9OXyAN0gCDs+8bxbB//9jeCuwKijdVAA24AB2oI/wQSQJKEghAMhCGyLWUfJZ2JRNW/kiOgjd/3u5FagvLoxboHSkhoA3Wy1JIuxa2fJPVtrCADerGnlY3aZZMp/GLIAENm1I2jP1hpaXzfcZtcupT1ba+jNmlbec5dSmbWtvGhWSBspb3lXXl/W1NREqVSqz+wxv+caitaM4Mo31vCGWoglddBIpUouRk/6KB5PyzdrWkX5vOHrG2x23/D669cPt6W16Fw+N5NJmPqJzZEsb1wmlTtqIPAMiurfVq5s/dFfdq5Uy6d/fSsxtfBGb22tekiNCBcAbrmecPwR79kyJplMigVoEC2pBoP32eG+PtmsFjQ1GBpgw4M+BDmAWAjgK8fM/mE2r88xFmOInNBkdYfxQn+BYMG2CCHECqXky1FXPTF4SOypB+ec9E7vRmfqFnN/otWkSZNiFY6zFwAUmVfMmDEjO0C7NmtsGRhb6+w/c96WrrM9si3geezKIy4I+dYNJplsoiVLxhDicSCTQV1dnFNNW9+dYnNhSiabaMmYMQTEu7+tW4z3r6vXDhm9v65b3PS+u3309/Kp9BU3NzerX9/4zsFd+WCcDvRe1tohRGAi6hRCrHZcZ1m15y0587Rxy7/+9U/1eoKSIh4fQ2VN07ed4aKCadOmuWveXnULCYruEot+9z2gsG7duv1jjuNdM336QiKy506evE++WBwOACoa/XsQBINnz569IplMups2bRrped76XGvuUxC6sqD1ujlz5iybNGmSE6HI7tfNvG7ZeeedtzsRiWw268+ePXvVRWefPUK7biG3cWNlbNCgXSWw5urrr18xadKkvWbNmvXmBRdcUBMxxmlvbyfteflZs2a1n3322UOz2axz2223rTt38rn7XDfzumWXXHLJ7jawe2nWzxPRsEKh0Dp8+HB/3cp1I2beNnPlPweeHXsfoAFnBb13dtgmiadl/frF1NIAuzmds0fKGuGcH571CxLiYCmE0Vq/NnSn4XM3rd/wlJTiJd8PBo0aOiS+vjP7ByKxjIANAZuMLvp/GDak9n82vrdhkuuqz2vmlGBcGauItRTy+UXX3XDDjVddddWub6986x5Y8zNtzE8qKyquaO/ouGznkSMbO1rb5pCgP3d2dBxZEavo0EZ/SgjnV0W/cM7qtWuO3XfvvScz067tne2uJHpxl1Gj7tq0fv2PCgV/xMjdRl3Ytum9FyMR74psZ+4n0VhsiRS4JdDmnEIhPztSUbE815GdNXP2rIaxk2bGUBjyxn8DeAaMIpeAQ/F4WpTXPZXjPfW9zmtogE2lmhgZMi29TxpASlrHJi+6aMTGzuzE6TdMH01E9qxJk1/JZ7NvKSX//Nvp0489a/Lkea354llE4t3BgwcFlu3yde+8s8aJxla/177pXiGp0nGcF4rZvONGXF0RrQg8pRYBQCwWK1pra62xTwrHqROuuwEQXiqVsudPObdADAeAEdJ5gKydYFnvT0DhkUce6dr3/PNzYJYEcBAEhVQqZc8+80wioBCWn2KJKGBwwcKuHxQZsmxT58aoIOosFov9ze5/hWxt0R8PpH164yOkbKS26UIlR5QQi2XRkfXPn3L+16ZMmdJuigEDciMzj7rkkks+297auo9UYn6gg6PzXblXtDEbreOMMMa85jjqXiHdaoAOE4IjgdZ+Lp9bHhSLEgAKhYIEQzmOe1MQFH9BRGdLSSOmTp1al8911bmOajGWPRI4T2u9R+Phh01o/uPTEy46/6Kv5P3cWElytbV2ZGVV1T4///nP99307oaAXfs/F1988ZhsR2etG6VlFRWx3xhjT1mzYfUVjqPWQIivKKIRrMKAa9DVQa4YYhBGc0uLhgAKmX1E20Jk30Hko9yTkEv/udXhOPIMsP2xJHGlcuRFtbvUPud6kYLx/d9KKe+78pprbvc8d6UfBHsb5qN2Hj682ot4y6bPmHHL4CGD53uu91asqurtSMR7zwbm867jHAoAxhgTi8X+NO366yY7jtflCnGgcpyUAN0M8Ouk1H2VsYq3K3PZI72Il3711Ve/5Ch5gYG+kkAjNewNFRUVK6srq4/NdnTMGjxoyNOAeJONmQ3QLxxjuooF/2JrzL6u6811Bf1KQBwBoimO514GADthJxjGYOHEJDlRRzgxKZyYJBXxhFshLQ20BGjHlH9xdcB2X3PbuEIyDFwbU5rV95tFERGstSSE6E/xJZSc/sbGRk3UQ6br/X7hwoXOuHHj+jAIev8+kFx0wQWN1trI1dOmPTbQ7/F42t00zLuVpDtMBwFDhhE7AoyMVMsKx7//ocsPv/Gf9is/kVDi8XjIr+15j9Jnqq+vV70+9xYa4P1A4C9/J3rX3+ua5aPP78lwJ5D+9VLv8r1XgSaTSVH6TACoVP6/Sv4/9iao6Jf9VFYAAAAASUVORK5CYII=" alt="MPSS Ödeme Kuruluşu">
+    </div>
+  </div>
+
+  <!-- INTRO BAR -->
+  <div class="intro-bar">
+    <span class="intro-icon">ℹ️</span>
+    <span>Aşağıdaki hesap makinelerini kullanarak üye işyeri komisyon tutarlarını ve taksit bazlı fiyatlandırmayı anlık olarak hesaplayabilirsiniz.</span>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+
+    <!-- HESAP MAKİNESİ 1: İÇERİDEN KESİLME -->
+    <div class="section-header">
+      <span class="section-badge">1. Hesaplama</span>
+      <span class="section-title">Üye İşyerine Yansıtılan Komisyon</span>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-card-header">
+        <span class="icon">💳</span>
+        <span class="title">Karttan Çekilen Tutardan Komisyon Hesaplama</span>
+      </div>
+      <div class="calc-card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Karttan Çekilen Tutar (₺)</label>
+            <input type="number" id="ic_tutar" placeholder="örn. 10000" min="0" oninput="hesapla_ic()">
+          </div>
+          <div class="form-group">
+            <label>Taksit Sayısı</label>
+            <select id="ic_taksit" onchange="hesapla_ic()">
+              <option value="">— Seçiniz —</option>
+              <option value="3.99">Tek Çekim — %3.99</option>
+              <option value="6.99">2 Taksit — %6.99</option>
+              <option value="8.99">3 Taksit — %8.99</option>
+              <option value="10.99">4 Taksit — %10.99</option>
+              <option value="12.88">5 Taksit — %12.88</option>
+              <option value="14.89">6 Taksit — %14.89</option>
+              <option value="16.79">7 Taksit — %16.79</option>
+              <option value="18.56">8 Taksit — %18.56</option>
+              <option value="20.69">9 Taksit — %20.69</option>
+              <option value="22.56">10 Taksit — %22.56</option>
+              <option value="24.59">11 Taksit — %24.59</option>
+              <option value="26.99">12 Taksit — %26.99</option>
+            </select>
+          </div>
+        </div>
+        <div class="result-box" id="ic_result">
+          <div class="result-placeholder">Tutar ve taksit seçimi yapınız…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HESAP MAKİNESİ 2: ÜSTE EKLEME -->
+    <div class="section-header">
+      <span class="section-badge">2. Hesaplama</span>
+      <span class="section-title">Kart Sahibine Yansıtılan Komisyon</span>
+    </div>
+
+    <div class="calc-card">
+      <div class="calc-card-header">
+        <span class="icon">🧾</span>
+        <span class="title">Net Tutarı Koruyarak Hesaplama</span>
+      </div>
+      <div class="calc-card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Net Geçecek Tutar (₺)</label>
+            <input type="number" id="ust_tutar" placeholder="örn. 10000" min="0" oninput="hesapla_ust()">
+          </div>
+          <div class="form-group">
+            <label>Taksit Sayısı</label>
+            <select id="ust_taksit" onchange="hesapla_ust()">
+              <option value="">— Seçiniz —</option>
+              <option value="6.99">2 Taksit — %6.99</option>
+              <option value="8.99">3 Taksit — %8.99</option>
+              <option value="10.99">4 Taksit — %10.99</option>
+              <option value="12.88">5 Taksit — %12.88</option>
+              <option value="14.89">6 Taksit — %14.89</option>
+              <option value="16.79">7 Taksit — %16.79</option>
+              <option value="18.56">8 Taksit — %18.56</option>
+              <option value="20.69">9 Taksit — %20.69</option>
+              <option value="22.56">10 Taksit — %22.56</option>
+              <option value="24.59">11 Taksit — %24.59</option>
+              <option value="26.99">12 Taksit — %26.99</option>
+            </select>
+          </div>
+        </div>
+        <div class="tip-box">
+          <span class="tip-icon">⚠️</span>
+          <span>Tek çekimlerde komisyon üste ekleme yapılamamaktadır.</span>
+        </div>
+        <div class="result-box" id="ust_result" style="margin-top:16px;">
+          <div class="result-placeholder">Tutar ve taksit seçimi yapınız…</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- TAKSİT ORANLARI TABLOSU -->
+    <div class="taksit-section">
+      <div class="section-header">
+        <span class="section-badge">Referans</span>
+        <span class="section-title">Taksit Komisyon Oranları</span>
+      </div>
+      <div class="taksit-grid">
+        <!-- Sol: Taksit Tablosu -->
+        <div class="taksit-table-wrap">
+          <div class="taksit-table-title">📊 Taksit Bazlı Oranlar</div>
+          <table class="taksit-table">
+            <thead>
+              <tr>
+                <th>Taksit</th>
+                <th>Komisyon Oranı</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Tek Çekim</td><td><span class="rate-pill">%3.99</span></td></tr>
+              <tr><td>2 Taksit</td><td><span class="rate-pill">%6.99</span></td></tr>
+              <tr><td>3 Taksit</td><td><span class="rate-pill">%8.99</span></td></tr>
+              <tr><td>4 Taksit</td><td><span class="rate-pill">%10.99</span></td></tr>
+              <tr><td>5 Taksit</td><td><span class="rate-pill">%12.88</span></td></tr>
+              <tr><td>6 Taksit</td><td><span class="rate-pill">%14.89</span></td></tr>
+              <tr><td>7 Taksit</td><td><span class="rate-pill">%16.79</span></td></tr>
+              <tr><td>8 Taksit</td><td><span class="rate-pill">%18.56</span></td></tr>
+              <tr><td>9 Taksit</td><td><span class="rate-pill">%20.69</span></td></tr>
+              <tr><td>10 Taksit</td><td><span class="rate-pill">%22.56</span></td></tr>
+              <tr><td>11 Taksit</td><td><span class="rate-pill">%24.59</span></td></tr>
+              <tr><td>12 Taksit</td><td><span class="rate-pill">%26.99</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Sağ: Banka Limitleri -->
+        <div>
+          <div class="taksit-table-wrap">
+            <div class="taksit-table-title">🏦 Banka Maksimum Taksit Limitleri</div>
+            <div style="padding: 16px;">
+              <div class="bank-limits">
+                <div class="bank-card">
+                  <div class="b-name">🏛 Ziraat Bankası</div>
+                  <div class="b-limit">Maksimum <strong>6 Taksit</strong></div>
+                </div>
+                <div class="bank-card">
+                  <div class="b-name">🏛 Halkbank</div>
+                  <div class="b-limit">Maksimum <strong>12 Taksit</strong></div>
+                </div>
+                <div class="bank-card">
+                  <div class="b-name">🏛 Vakıfbank</div>
+                  <div class="b-limit">Maksimum <strong>3 Taksit</strong></div>
+                </div>
+                <div class="bank-card">
+                  <div class="b-name">🏛 İş Bankası</div>
+                  <div class="b-limit">Maksimum <strong>12 Taksit</strong></div>
+                </div>
+              </div>
+              <div class="tip-box">
+                <span class="tip-icon">⚠️</span>
+                <span>Müşteri kartı bazı ticari ve bireysel kartlara göre maksimum taksit adetlerinde değişiklik gösterebilir.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">MPSS Ödeme Kuruluşu &nbsp;·&nbsp; Komisyon Hesaplama Kılavuzu</div>
+    <div class="footer-right">mpsodeme.com</div>
+  </div>
+
+</div><!-- /doc -->
+
+<script>
+function fmt(n) {
+  return n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+function hesapla_ic() {
+  var tutar = parseFloat(document.getElementById('ic_tutar').value);
+  var oran = parseFloat(document.getElementById('ic_taksit').value);
+  var el = document.getElementById('ic_result');
+
+  if (isNaN(tutar) || tutar <= 0 || isNaN(oran)) {
+    el.innerHTML = '<div class="result-placeholder">Tutar ve taksit seçimi yapınız…</div>';
+    return;
+  }
+
+  var komisyon = tutar * oran / 100;
+  var net = tutar - komisyon;
+
+  el.innerHTML =
+    '<div class="result-item">' +
+      '<div class="r-label">Karttan Çekilen Tutar</div>' +
+      '<div class="r-value">₺' + fmt(tutar) + '</div>' +
+    '</div>' +
+    '<div class="result-item">' +
+      '<div class="r-label">Komisyon Oranı</div>' +
+      '<div class="r-value highlight">%' + oran.toFixed(2) + '</div>' +
+    '</div>' +
+    '<div class="result-item">' +
+      '<div class="r-label">Kesilen Komisyon</div>' +
+      '<div class="r-value orange">₺' + fmt(komisyon) + '</div>' +
+    '</div>' +
+    '<div class="result-item">' +
+      '<div class="r-label">Net Hesaba Geçen Tutar</div>' +
+      '<div class="r-value green">₺' + fmt(net) + '</div>' +
+    '</div>';
+}
+
+function hesapla_ust() {
+  var net = parseFloat(document.getElementById('ust_tutar').value);
+  var oran = parseFloat(document.getElementById('ust_taksit').value);
+  var el = document.getElementById('ust_result');
+
+  if (isNaN(net) || net <= 0 || isNaN(oran)) {
+    el.innerHTML = '<div class="result-placeholder">Tutar ve taksit seçimi yapınız…</div>';
+    return;
+  }
+
+  var toplam = net / (1 - oran / 100);
+  var komisyon = toplam - net;
+
+  el.innerHTML =
+    '<div class="result-item">' +
+      '<div class="r-label">Net Geçecek Tutar</div>' +
+      '<div class="r-value">₺' + fmt(net) + '</div>' +
+    '</div>' +
+    '<div class="result-item">' +
+      '<div class="r-label">Komisyon Oranı</div>' +
+      '<div class="r-value highlight">%' + oran.toFixed(2) + '</div>' +
+    '</div>' +
+    '<div class="result-item">' +
+      '<div class="r-label">Toplam Çekim Tutarı</div>' +
+      '<div class="r-value orange">₺' + fmt(toplam) + '</div>' +
+    '</div>' +
+    '<div class="result-item">' +
+      '<div class="r-label">Eklenen Komisyon</div>' +
+      '<div class="r-value green">₺' + fmt(komisyon) + '</div>' +
+    '</div>';
+}
+</script>
+
+</body>
+</html>
